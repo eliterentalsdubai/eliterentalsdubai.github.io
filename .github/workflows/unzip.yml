@@ -1,0 +1,36 @@
+name: Extract site files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract github-site.zip into repository root
+        run: |
+          mkdir -p /tmp/site
+          unzip -o github-site.zip -d /tmp/site
+          src=/tmp/site
+          if [ ! -f /tmp/site/index.html ]; then
+            inner=$(find /tmp/site -mindepth 2 -maxdepth 4 -name index.html | head -n 1)
+            if [ -n "$inner" ]; then src=$(dirname "$inner"); fi
+          fi
+          rm -rf "$src/.github" "$src/.git" "$src/__MACOSX"
+          cp -a "$src"/. ./
+          rm -f github-site.zip .github/workflows/unzip.yml
+          rm -rf __MACOSX
+          find . -name .DS_Store -delete
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Extract site files for GitHub Pages"
+            git push
+          fi
