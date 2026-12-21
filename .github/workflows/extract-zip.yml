@@ -1,0 +1,23 @@
+name: Extract site zip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip at repo root
+        run: |
+          unzip -o github-site.zip
+          rm -f github-site.zip .github/workflows/extract-zip.yml
+          grep -q 'google-site-verification' index.html
+          grep -q 'iWi_Kwh_Y2K5aD-juBuY8t79U6-fbGAyWwngxIBn-sw' index.html
+          grep -c '<loc>' sitemap.xml
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Extract scheduled posts update"
+          git push
