@@ -1,0 +1,22 @@
+name: Publish scheduled posts
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.x"}
+      - name: Publish posts due today in Dubai
+        run: python3 build.py
+      - name: Commit published changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add blog images blog.html sitemap.xml
+          if git diff --cached --quiet; then echo "No post due today"; else git commit -m "Publish scheduled post"; git push; fi
